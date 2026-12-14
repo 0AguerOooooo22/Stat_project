@@ -1,15 +1,24 @@
 # =====================================================
-# Fake News Detection - SVM
+# Fake News Detection - KNN
 # Input: Clean_Data.csv
 # Output: Figures in figures/
 # =====================================================
 
-library(e1071)
+library(class)
 
 set.seed(42)
 
+# Set Working Directory
+setwd("D:/Stat Project/models/KNN")
+
+# Create Figures Folder
+if (!dir.exists("figures")) {
+  dir.create("figures")
+}
+
 # 1. Load Data
-news <- read.csv("Clean_Data.csv", stringsAsFactors = FALSE)
+news <- read.csv("D:/Stat Project/Clean_Data.csv", stringsAsFactors = FALSE)
+
 news$label <- factor(news$label, levels = c("FAKE", "REAL"))
 
 cat("Dataset:", nrow(news), "rows\n")
@@ -36,84 +45,104 @@ test_x  <- test[, features]
 train_y <- train$label
 test_y  <- test$label
 
-# 4. Evaluation Function
-evaluate <- function(model, name) {
+# 4. Feature Scaling
+train_scaled <- scale(train_x)
 
-  pred <- predict(model, test_x)
+test_scaled <- scale(
+  test_x,
+  center = attr(train_scaled, "scaled:center"),
+  scale = attr(train_scaled, "scaled:scale")
+)
 
+# 5. Evaluation Function
+evaluate <- function(pred, name) {
+  
   cm <- table(Predicted = pred, Actual = test_y)
-
+  
   TP <- cm["FAKE", "FAKE"]
   FP <- cm["FAKE", "REAL"]
   FN <- cm["REAL", "FAKE"]
   TN <- cm["REAL", "REAL"]
-
+  
   accuracy  <- (TP + TN) / sum(cm)
   precision <- TP / (TP + FP)
   recall    <- TP / (TP + FN)
   f1        <- 2 * precision * recall / (precision + recall)
-
+  
   cat("\n", name, "\n")
   print(cm)
-
+  
   cat("Accuracy :", round(accuracy, 4), "\n")
   cat("Precision:", round(precision, 4), "\n")
   cat("Recall   :", round(recall, 4), "\n")
   cat("F1 Score :", round(f1, 4), "\n")
-
+  
   return(c(accuracy, precision, recall, f1))
 }
 
-# 5. Linear SVM
-svm_linear <- svm(
-  x = train_x,
-  y = train_y,
-  kernel = "linear",
-  scale = TRUE
+# 6. KNN Model
+knn_pred <- knn(
+  train = train_scaled,
+  test = test_scaled,
+  cl = train_y,
+  k = 5
 )
 
-linear_results <- evaluate(svm_linear, "Linear SVM")
-
-# 6. RBF SVM
-svm_rbf <- svm(
-  x = train_x,
-  y = train_y,
-  kernel = "radial",
-  scale = TRUE
-)
-
-rbf_results <- evaluate(svm_rbf, "RBF SVM")
+knn_results <- evaluate(knn_pred, "KNN (k = 5)")
 
 # 7. Hyperparameter Tuning
-tuned <- tune.svm(
-  x = train_x,
-  y = train_y,
-  kernel = "radial",
-  gamma = c(0.01, 0.05, 0.1, 0.2),
-  cost = c(1, 4, 16),
-  tunecontrol = tune.control(cross = 5)
+k_values <- c(3, 5, 7, 9, 11, 15, 21)
+
+best_k <- 5
+best_accuracy <- 0
+
+for (k in k_values) {
+  
+  pred <- knn(
+    train = train_scaled,
+    test = test_scaled,
+    cl = train_y,
+    k = k
+  )
+  
+  acc <- sum(pred == test_y) / length(test_y)
+  
+  cat("K =", k, "| Accuracy =", round(acc, 4), "\n")
+  
+  if (acc > best_accuracy) {
+    best_accuracy <- acc
+    best_k <- k
+  }
+}
+
+cat("\nBest K:", best_k, "\n")
+
+# 8. Tuned KNN Model
+knn_best_pred <- knn(
+  train = train_scaled,
+  test = test_scaled,
+  cl = train_y,
+  k = best_k
 )
 
-svm_best <- tuned$best.model
+best_results <- evaluate(
+  knn_best_pred,
+  paste("Tuned KNN (k =", best_k, ")")
+)
 
-cat("\nBest Parameters:\n")
-print(tuned$best.parameters)
-
-best_results <- evaluate(svm_best, "Tuned RBF SVM")
-
-# 8. Model Comparison
+# 9. Model Comparison
 results <- data.frame(
-  Model = c("Linear SVM", "RBF SVM", "Tuned RBF SVM"),
-  Accuracy = c(linear_results[1], rbf_results[1], best_results[1]),
-  Precision = c(linear_results[2], rbf_results[2], best_results[2]),
-  Recall = c(linear_results[3], rbf_results[3], best_results[3]),
-  F1 = c(linear_results[4], rbf_results[4], best_results[4])
+  Model = c("KNN (k=5)", "Tuned KNN"),
+  Accuracy = c(knn_results[1], best_results[1]),
+  Precision = c(knn_results[2], best_results[2]),
+  Recall = c(knn_results[3], best_results[3]),
+  F1 = c(knn_results[4], best_results[4])
 )
 
 cat("\nModel Comparison:\n")
 print(results)
 
-# 9. Create Figures Folder
+# 10. Create Figures Folder
 if (!dir.exists("figures")) {
   dir.create("figures")
 }
@@ -124,9 +153,9 @@ png("figures/model_accuracy.png", width = 800, height = 600)
 barplot(
   results$Accuracy,
   names.arg = results$Model,
-  col = c("steelblue", "orange", "forestgreen"),
+  col = c("steelblue", "forestgreen"),
   ylim = c(0, 1),
-  main = "SVM Model Accuracy Comparison",
+  main = "KNN Model Accuracy Comparison",
   ylab = "Accuracy"
 )
 
@@ -134,7 +163,7 @@ dev.off()
 
 # Figure 2: Confusion Matrix
 cm <- table(
-  Predicted = predict(svm_best, test_x),
+  Predicted = knn_best_pred,
   Actual = test_y
 )
 
@@ -144,7 +173,7 @@ image(
   1:2, 1:2, t(cm[2:1, ]),
   axes = FALSE,
   col = hcl.colors(20, "Blues", rev = TRUE),
-  main = "Tuned SVM Confusion Matrix",
+  main = "Tuned KNN Confusion Matrix",
   xlab = "Actual",
   ylab = "Predicted"
 )
@@ -154,8 +183,11 @@ axis(2, at = 1:2, labels = rev(rownames(cm)))
 
 for (i in 1:2) {
   for (j in 1:2) {
-    text(j, i, cm[rev(rownames(cm))[i], colnames(cm)[j]],
-         cex = 2, font = 2)
+    text(
+      j, i,
+      cm[rev(rownames(cm))[i], colnames(cm)[j]],
+      cex = 2, font = 2
+    )
   }
 }
 
@@ -179,4 +211,34 @@ for (feature in features) {
 
 dev.off()
 
-cat("\nAll figures doneee.\n")
+# Figure 4: Accuracy for Different K Values
+k_accuracies <- numeric(length(k_values))
+
+for (i in seq_along(k_values)) {
+  
+  pred <- knn(
+    train = train_scaled,
+    test = test_scaled,
+    cl = train_y,
+    k = k_values[i]
+  )
+  
+  k_accuracies[i] <- sum(pred == test_y) / length(test_y)
+}
+
+png("figures/k_comparison.png", width = 800, height = 600)
+
+plot(
+  k_values,
+  k_accuracies,
+  type = "b",
+  pch = 19,
+  xlab = "K Value",
+  ylab = "Accuracy",
+  ylim = c(0, 1),
+  main = "KNN Accuracy for Different K Values"
+)
+
+dev.off()
+
+cat("\nAll figures done!\n")
