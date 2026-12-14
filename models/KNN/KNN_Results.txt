@@ -1,0 +1,50 @@
+
+Dataset 6039 rows
+
+FAKE REAL
+3060 2979
+
+
+KNN (k = 5)
+         Actual
+Predicted FAKE REAL
+     FAKE  450  126
+     REAL  162  470
+
+Accuracy  0.7616
+Precision 0.7812
+Recall    0.7353
+F1 Score  0.7576
+
+
+K Values Accuracy
+K = 3   Accuracy = 0.7608
+K = 5   Accuracy = 0.7616
+K = 7   Accuracy = 0.7608
+K = 9   Accuracy = 0.7715
+K = 11  Accuracy = 0.7831
+K = 15  Accuracy = 0.7815
+K = 21  Accuracy = 0.7715
+
+Best K 11
+
+
+Tuned KNN (k = 11)
+         Actual
+Predicted FAKE REAL
+     FAKE  460  110
+     REAL  152  486
+
+Accuracy  0.7831
+Precision 0.807
+Recall    0.7516
+F1 Score  0.7783
+
+
+Model Comparison
+      Model  Accuracy Precision    Recall        F1
+1 KNN (k=5) 0.7615894 0.7812500 0.7352941 0.7575758
+2 Tuned KNN 0.7831126 0.8070175 0.7516340 0.7783418
+
+
+All figures done!
