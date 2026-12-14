@@ -1,0 +1,49 @@
+Dataset: 6039 rows
+
+FAKE REAL 
+3060 2979 
+
+ Linear SVM 
+         Actual
+Predicted FAKE REAL
+     FAKE  446  147
+     REAL  166  449
+Accuracy : 0.7409 
+Precision: 0.7521 
+Recall   : 0.7288 
+F1 Score : 0.7402 
+
+ RBF SVM 
+         Actual
+Predicted FAKE REAL
+     FAKE  475  142
+     REAL  137  454
+Accuracy : 0.769 
+Precision: 0.7699 
+Recall   : 0.7761 
+F1 Score : 0.773 
+
+Best Parameters:
+   gamma cost
+12   0.2   16
+
+ Tuned RBF SVM 
+         Actual
+Predicted FAKE REAL
+     FAKE  453  115
+     REAL  159  481
+Accuracy : 0.7732 
+Precision: 0.7975 
+Recall   : 0.7402 
+F1 Score : 0.7678 
+
+Model Comparison:
+          Model  Accuracy Precision    Recall        F1
+1    Linear SVM 0.7408940 0.7521079 0.7287582 0.7402490
+2       RBF SVM 0.7690397 0.7698541 0.7761438 0.7729862
+3 Tuned RBF SVM 0.7731788 0.7975352 0.7401961 0.7677966
+          1 
+          1 
+          1 
+
+All figures donee.
