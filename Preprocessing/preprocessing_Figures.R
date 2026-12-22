@@ -23,3 +23,9 @@ boxplot(title_caps ~ label, data = news, col = cols, outline = FALSE,
 boxplot(text_words ~ label, data = news, col = cols, outline = FALSE,
         ylab = "Words",main = "Text Word Count")
 par(mfrow = c(1, 1))
+plot(news$text_length, news$title_caps,
+     col = adjustcolor(cols[as.character(news$label)], alpha.f = 0.35), pch = 16, cex = 0.7,
+     xlim = c(0, 20000), ylim = c(0, 0.6),
+     xlab = "Text length (characters)", ylab = "Share of capital letters in title",
+     main = "Text length vs capital letters in title")
+legend("topright", legend = names(cols), col = cols, pch = 16)
