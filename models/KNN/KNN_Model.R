@@ -142,7 +142,6 @@ results <- data.frame(
 cat("\nModel Comparison:\n")
 print(results)
 
-
 # Figure 1: Model Accuracy Comparison
 png("figures/model_accuracy.png", width = 800, height = 600)
 
