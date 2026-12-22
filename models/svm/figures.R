@@ -1,3 +1,69 @@
+# 9. Create Figures Folder
+if (!dir.exists("figures")) {
+  dir.create("figures")
+}
+
+# Figure 1: Model Accuracy Comparison
+png("figures/model_accuracy.png", width = 800, height = 600)
+
+barplot(
+  results$Accuracy,
+  names.arg = results$Model,
+  col = c("steelblue", "orange", "forestgreen"),
+  ylim = c(0, 1),
+  main = "SVM Model Accuracy Comparison",
+  ylab = "Accuracy"
+)
+
+dev.off()
+
+# Figure 2: Confusion Matrix
+cm <- table(
+  Predicted = predict(svm_best, test_x),
+  Actual = test_y
+)
+
+png("figures/confusion_matrix.png", width = 700, height = 600)
+
+image(
+  1:2, 1:2, t(cm[2:1, ]),
+  axes = FALSE,
+  col = hcl.colors(20, "Blues", rev = TRUE),
+  main = "Tuned SVM Confusion Matrix",
+  xlab = "Actual",
+  ylab = "Predicted"
+)
+
+axis(1, at = 1:2, labels = colnames(cm))
+axis(2, at = 1:2, labels = rev(rownames(cm)))
+
+for (i in 1:2) {
+  for (j in 1:2) {
+    text(j, i, cm[rev(rownames(cm))[i], colnames(cm)[j]],
+         cex = 2, font = 2)
+  }
+}
+
+dev.off()
+
+# Figure 3: Feature Distribution
+png("figures/feature_distribution.png", width = 1000, height = 600)
+
+par(mfrow = c(2, 3))
+
+for (feature in features) {
+  boxplot(
+    news[[feature]] ~ news$label,
+    main = feature,
+    col = c("red", "steelblue"),
+    outline = FALSE,
+    xlab = "News Type",
+    ylab = "Value"
+  )
+}
+
+dev.off()
+
 # Figure 4: Scatter Plot
 
 png("figures/scatter_plot.png",
@@ -79,3 +145,4 @@ legend(
 )
 
 dev.off()
+cat("\nAll figures doneee.\n")
