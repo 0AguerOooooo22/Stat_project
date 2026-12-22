@@ -142,11 +142,6 @@ results <- data.frame(
 cat("\nModel Comparison:\n")
 print(results)
 
-# 10. Create Figures Folder
-if (!dir.exists("figures")) {
-  dir.create("figures")
-}
-
 # Figure 1: Model Accuracy Comparison
 png("figures/model_accuracy.png", width = 800, height = 600)
 
