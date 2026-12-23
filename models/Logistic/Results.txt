@@ -1,0 +1,19 @@
+Dataset: 6039 rows
+
+FAKE REAL
+3060 2979
+
+ Logistic Regression (In-Sample, Positive = REAL)
+         Actual
+Predicted FAKE REAL
+     FAKE 2220  756
+     REAL  840 2223
+Accuracy : 0.7357
+Precision: 0.7258
+Recall   : 0.7462
+F1 Score : 0.7358
+ROC-AUC  : [pending from pROC]
+
+Model Summary:
+                Model  Accuracy Precision    Recall        F1   ROC-AUC
+1 Logistic Regression 0.7357178 0.7257591 0.7462236 0.7358491        NA
